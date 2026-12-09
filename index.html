@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <!-- 1. Reset CSS : 브라우저 기본 스타일 초기화 -->
+    <link rel="stylesheet" href="./style/reset.css" />
+    <!-- 2. Main CSS : 우리가 작성한 디자인 적용 -->
+    <link rel="stylesheet" href="./style/style.css" />
+    <!-- 3. jQuery Library : jQuery CDN 연결-->
+    <script
+      src="https://code.jquery.com/jquery-4.0.0.min.js"
+      integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao="
+      crossorigin="anonymous"
+    ></script>
+    <!-- 4. My JavaScript : 우리가 작성한 스크립트 코드 연결 -->
+    <script src="./js/script.js" defer></script>
+  </head>
+  <body>
+    <body>
+      <div id="stage">
+        <div id="scene">
+          <!-- 왼쪽: 안내 정보 (JS가 한 글자씩 씀) -->
+          <div id="info">
+            <div class="info-row" data-label="TOPIC" data-text="AI, 어디까지 믿을 것인가"></div>
+            <div class="info-row" data-label="DATE" data-text="2026.12.12 (SAT) 13:00"></div>
+            <div class="info-row" data-label="PLACE" data-text="Myongji Univ 10134"></div>
+          </div>
+
+          <!-- 오른쪽: 프롬프트 입력창 -->
+          <div id="prompt">
+            <div class="prompt-bar"><span>Prompt</span><span class="dash"></span><i></i><i></i></div>
+            <div class="prompt-body">
+              <span id="typed"><span id="chars"></span><i id="cursor"></i></span><span class="prompt-ph">AI에게 물어보기</span>
+            </div>
+            <div class="prompt-hint">PRESS ENTER ↵</div>
+          </div>
+
+          <!-- 타이틀 + 뒤 세로선 -->
+          <div id="titleWrap">
+            <canvas id="titleCanvas"></canvas>
+            <span class="seminar">seminar</span>
+          </div>
+         
+          <!-- 로봇 -->
+          <img id="robot" src="./assets/android.png" alt="" />
+
+          <!-- 쌓인 글자 (JS가 채움) -->
+          <div id="pile"></div>
+
+        <!-- 클릭 시 뜨는 창들이 들어갈 곳 -->
+        <div id="windows"></div>
+      </div>
+
+      <!-- 노이즈 오버레이 -->
+      <video
+        id="noiseD"
+        src="./assets/noise_D.mp4"
+        autoplay
+        muted
+        loop
+        playsinline
+      ></video>
+      <video
+        id="noiseE"
+        src="./assets/noise_E.mp4"
+        muted
+        loop
+        playsinline
+      ></video>
+      <!-- 한글 입력용 숨겨진 input -->
+      <input id="ghost" autocomplete="off" />
+    </body>
+  </body>
+</html>

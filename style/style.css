@@ -1,0 +1,327 @@
+@font-face {
+  font-family: "MyFont";
+  src: url("../assets/fonts/MyFont.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: #050508;
+  font-family: "MyFont", "Noto Sans KR", sans-serif;
+}
+
+/* ===== 흔들리는 연출 ===== */
+#scene {
+  position: absolute;
+  inset: 0;
+  animation: shakeOnce 0.6s linear 0.3s 1; /* 마지막 1이 "한 번만" */
+}
+@keyframes shake {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(1px, -1px);
+  }
+  100% {
+    transform: translate(-1px, 1px);
+  }
+}
+
+/* ===== 노이즈 ===== */
+#noiseD,
+#noiseE {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover; /* 화면 비율이 달라도 꽉 채움 */
+  z-index: 9999;
+  pointer-events: none; /* 클릭을 막지 않게 */
+  mix-blend-mode: screen; /* 검정은 투명, 밝은 노이즈만 남김 */
+}
+#noiseD {
+  opacity: 0.6;
+} /* 항상 깔리는 노이즈 */
+#noiseE {
+  opacity: 0;
+  transition: opacity 0.08s;
+} /* 평소엔 숨김 */
+#noiseE.on {
+  opacity: 0.9;
+}
+
+/* ===== 타이틀 ===== */
+#titleWrap {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.seminar {
+  position: absolute;
+  z-index: 1;
+  right: -1.2em;
+  top: 2.7em;
+  color: #fff;
+  font-weight: 700;
+  font-size: clamp(14px, 1.8vw, 26px);
+  writing-mode: vertical-rl;
+}
+
+/* ===== 왼쪽: 안내 정보 ===== */
+#info {
+  position: absolute;
+  left: 5%;
+  top: 40%;
+  width: 28vw;
+  z-index: 3;
+  color: #fff;
+}
+.info-row {
+  margin-bottom: 1.8em;
+  opacity: 0;
+}
+.info-row.show {
+  opacity: 1;
+}
+.info-row .lab {
+  display: block;
+  margin-bottom: 0.5em;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  opacity: 0.55;
+}
+.info-row .val {
+  display: block;
+  line-height: 1.4;
+}
+.info-row .c {
+  visibility: hidden;
+} /* 자리는 차지하지만 안 보임 */
+.info-row .c.on {
+  visibility: visible;
+}
+
+/* 위계: 주제(가장 큼) > 일시·장소 > 라벨 */
+.info-row[data-label="TOPIC"] .val {
+  font-size: clamp(20px, 2.1vw, 32px);
+  font-weight: 700;
+}
+.info-row[data-label="DATE"] .val,
+.info-row[data-label="PLACE"] .val {
+  font-size: clamp(15px, 1.35vw, 21px);
+}
+
+#cursor.typing {
+  animation: none;
+} /* 쓰는 동안은 깜빡이지 않고 고정 */
+
+/* ===== 오른쪽: 프롬프트 입력창 ===== */
+#prompt {
+  position: absolute;
+  right: 5%;
+  top: 46%;
+  width: min(24vw, 340px);
+  z-index: 7;
+  background: rgba(5, 5, 8, 0.8);
+  border: 1px solid #fff;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.7);
+  transform-origin: center;
+}
+#prompt.ready {
+  opacity: 1;
+  pointer-events: auto;
+  animation: popIn 0.25s ease-out forwards; /* 창 뜨는 애니메이션과 동일 */
+}
+/* 처음 엔터 치기 전까지 테두리가 은은하게 깜빡임 */
+#prompt.ready:not(.used) {
+  animation:
+    popIn 0.25s ease-out forwards,
+    pulse 1.8s ease-in-out 0.4s infinite;
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.22);
+  }
+}
+
+.prompt-bar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  font-size: 9px;
+  border-bottom: 1px solid #fff;
+}
+.prompt-bar .dash {
+  flex: 1;
+  border-top: 1px dashed #fff;
+}
+.prompt-bar i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #fff;
+}
+
+.prompt-body {
+  padding: 14px 12px;
+  min-height: 5.5em;
+  font-size: clamp(16px, 1.5vw, 24px);
+  line-height: 1.4;
+  word-break: break-all;
+}
+#typed {
+  white-space: pre-wrap;
+}
+.prompt-ph {
+  opacity: 0.4;
+}
+#prompt.has-text .prompt-ph {
+  display: none;
+} /* 글자를 치면 안내 문구 숨김 */
+
+.prompt-hint {
+  padding: 0 12px 10px;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#prompt.has-text .prompt-hint {
+  opacity: 0.7;
+} /* 글자를 치면 엔터 안내 등장 */
+
+/* ===== 로봇 ===== */
+#robot {
+  position: absolute;
+  bottom: -10vh; /* 음수일수록 아래로 내려감 */
+  left: 50%;
+  transform: translateX(-50%);
+  height: 80vh; /* 클수록 커짐 (기존 78vh) */
+  opacity: 80%;
+  image-rendering: pixelated;
+}
+
+/* ===== 쌓인 글자 ===== */
+#pile {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+#pile span,
+.fly {
+  position: absolute;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+}
+.fly {
+  position: fixed;
+  z-index: 6;
+  pointer-events: none;
+}
+
+#cursor {
+  display: inline-block;
+  width: 0.7em;
+  height: 1.1em;
+  background: #fff;
+  vertical-align: text-bottom;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ===== 숨겨진 input ===== */
+#ghost {
+  position: fixed;
+  left: -9999px;
+  opacity: 0;
+}
+
+/* ===== 클릭 시 뜨는 창 ===== */
+#windows {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+.win {
+  position: absolute;
+  background: #fff;
+  border: 1px solid #000;
+  pointer-events: auto;
+  transform-origin: center;
+  animation: popIn 0.25s ease-out forwards;
+}
+.win.closing {
+  animation: popOut 0.2s ease-in forwards;
+}
+
+.win-bar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 4px;
+  font-size: 8px;
+  color: #000;
+  border-bottom: 1px solid #000;
+}
+.win-dash {
+  flex: 1;
+  border-top: 1px dashed #000;
+}
+.win-btn {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #000;
+  background: #fff;
+}
+.win-btn.red {
+  background: #e33;
+  cursor: pointer;
+}
+.win img,
+.win .ph {
+  display: block;
+  width: 100%;
+  filter: grayscale(0.8) contrast(1.3);
+}
+.win .ph {
+  aspect-ratio: 3 / 4;
+  background: #ccc;
+} /* 이미지 없을 때 회색 자리 */
+
+@keyframes popIn {
+  from {
+    transform: scale(0.7);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes popOut {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(0.7);
+  }
+}
+
+#titleCanvas {
+  display: block;
+}
